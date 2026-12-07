@@ -24,6 +24,7 @@ use Flowpack\ElasticSearch\ContentRepositoryAdaptor\Exception\RuntimeException;
 use Flowpack\ElasticSearch\ContentRepositoryAdaptor\Indexer\NodeIndexer;
 use Flowpack\ElasticSearch\ContentRepositoryAdaptor\Indexer\WorkspaceIndexer;
 use Flowpack\ElasticSearch\Domain\Model\Mapping;
+use Flowpack\ElasticSearch\Service\SynonymSetService;
 use Flowpack\ElasticSearch\Transfer\Exception\ApiException;
 use Neos\ContentRepository\Domain\Model\Workspace;
 use Neos\ContentRepository\Domain\Repository\NodeDataRepository;
@@ -138,6 +139,12 @@ class NodeIndexCommandController extends CommandController
      * @var ElasticSearchClient
      */
     protected $searchClient;
+
+    /**
+     * @Flow\Inject
+     * @var SynonymSetService
+     */
+    protected $synonymSetService;
 
     /**
      * @var IndexDriverInterface
@@ -300,6 +307,12 @@ class NodeIndexCommandController extends CommandController
             $combinations->map($command);
             $this->outputLine('<success>Done</success> (took %s seconds)', [number_format(microtime(true) - $timeStart, 2)]);
         };
+
+        // Indices referring to a missing synonym set cannot be created, e.g. after restoring a snapshot
+        $createdSynonymSets = $this->synonymSetService->ensureConfigured($this->searchClient);
+        if ($createdSynonymSets !== []) {
+            $this->outputLine('Created missing synonym sets: %s', [implode(', ', $createdSynonymSets)]);
+        }
 
         $runAndLog($createIndicesAndApplyMapping, 'Creating indices and apply mapping');
 
