@@ -42,7 +42,7 @@ This following matrix shows the compatibility of this package to Elasticsearch a
 | CR Adaptor | Neos       | Elasticsearch | Status                                                                        |
 |------------|------------|---------------|-------------------------------------------------------------------------------|
 | 4          | 3.x, 4.x   | 1.x, 2,x 5.x  | Unmaintained, probably broken                                                 |
-| 5          | > 3.3, 4.x | 5.x           | Bugfix only                                                                   | 
+| 5          | > 3.3, 4.x | 5.x           | Bugfix only                                                                   |
 | 6          | 5.x        | 5.x           | Bugfix only                                                                   |
 | 7          | 5.x        | 6.x, 7.x      | Bugfix and Features ([Upgrade Instructions](Documentation/Upgrade-6-to-7.md)) |
 | 8          | 7.x, 8.x   | 6.x, 7.x, 8.x | Bugfix and Features                                                           |
@@ -160,9 +160,9 @@ As an index is created for every dimension combination of the Neos content repos
 Flowpack:
   ElasticSearch:
     indexes:
-      default: 
+      default:
         'neoscontentrepository-0359ed5c416567b8bc2e5ade0f277b36': # The hash specifies the dimension combination
-          settings: 
+          settings:
             index:
               number_of_shards: 1
               number_of_replicas: 0
@@ -180,7 +180,7 @@ Flowpack:
                   filter: [ 'asciifolding', 'lowercase' ]
 ```
 
-Which dimension combinations are available in your system and which hashes they are identified with can be shown with the CLI command: 
+Which dimension combinations are available in your system and which hashes they are identified with can be shown with the CLI command:
 
 	./flow nodeindexmapping:indices
 
@@ -196,6 +196,15 @@ in the NodeTypes.yaml. Generally this works by defining the global mapping at `[
       myProperty:
         analyzer: custom_french_analyzer
 ```
+
+### Synonym sets
+
+With Elasticsearch 8.10 and later, synonyms can be managed with the synonyms API instead of a file on the nodes.
+Configure the synonym sets in `Flowpack.ElasticSearch.synonymSets` and use them with `synonyms_set` in a search
+analyzer, as described in the documentation of Flowpack.ElasticSearch.
+
+`./flow nodeindex:build` creates the configured synonym sets that are missing before it creates the indices, for
+example after restoring a snapshot. To change existing synonym sets, run `./flow synonyms:update`.
 
 ## Exclude NodeTypes from indexing
 
@@ -218,7 +227,7 @@ Neos:
 
 You need to explicitly configure the individual NodeTypes (this feature does not check the Super Type configuration).
 But you  can use a special notation to configure a full namespace, `Acme.AcmeCom:*` will be applied for all node
-types in the `Acme.AcmeCom` namespace. The most specific configuration is used in this order: 
+types in the `Acme.AcmeCom` namespace. The most specific configuration is used in this order:
 
 - NodeType name (`Neos.Neos:Shortcut`)
 - Full namespace notation (`Neos.Neos:*`)
@@ -290,8 +299,8 @@ the standard indexing configuration:
 
 #### Skip indexing and mapping of a property
 
-If you don't want a property to be indexed, set `indexing: false`. In this case no mapping is configured for this field. 
-This can be used to also solve a type conflict of two node properties with same name and different type. 
+If you don't want a property to be indexed, set `indexing: false`. In this case no mapping is configured for this field.
+This can be used to also solve a type conflict of two node properties with same name and different type.
 
 ### Fulltext Indexing
 
@@ -384,9 +393,9 @@ or add the attachments content to a fulletxt field in your NodeType configuratio
         fulltextExtractor: ${Indexing.extractInto('text', Indexing.extractAssetContent(value))}
 ```
 
-By default `Indexing.extractAssetContent(value)` returns the asset content. You can use the second parameter to return asset meta data. The field parameter can be set to one of the following: `content, title, name, author, keywords, date, content_type, content_length, language`. 
+By default `Indexing.extractAssetContent(value)` returns the asset content. You can use the second parameter to return asset meta data. The field parameter can be set to one of the following: `content, title, name, author, keywords, date, content_type, content_length, language`.
 
-With that, you can for example add the keywords of a file to a higher boosted field: 
+With that, you can for example add the keywords of a file to a higher boosted field:
 
 ```yaml
   properties:
@@ -447,7 +456,7 @@ As **value**, the following methods accept a simple type, a node object or a Dat
 
 ## Search Result Highlighting
 
-When using the `.fulltext()` or `.simpleQueryStringFulltext()` operator to do a fulltext, **highlight snippets** ([elasticsearch documentation](https://www.elastic.co/guide/en/elasticsearch/reference/7.17/highlighting.html#highlighting)) are automatically queried. By default snippets with 150 characters are queried for all available fulltext fields with a 150 character fallback text. 
+When using the `.fulltext()` or `.simpleQueryStringFulltext()` operator to do a fulltext, **highlight snippets** ([elasticsearch documentation](https://www.elastic.co/guide/en/elasticsearch/reference/7.17/highlighting.html#highlighting)) are automatically queried. By default snippets with 150 characters are queried for all available fulltext fields with a 150 character fallback text.
 
 To adjust this behavior you can first deactivate the default and then configure highlighting for every field individually:
 
@@ -474,7 +483,7 @@ Furthermore, there is a more low-level operator which can be used to add arbitra
 
 * `queryFilter("filterType", {option1: "value1"}, [clauseType])`
 
-The optional argument `clauseType` defaults to "must" and can be used to specify the boolean operator of the [bool query](https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl-bool-query.html). It has to be one of `must`, `should`, `must_not` or `filter`.	
+The optional argument `clauseType` defaults to "must" and can be used to specify the boolean operator of the [bool query](https://www.elastic.co/guide/en/elasticsearch/reference/current/query-dsl-bool-query.html). It has to be one of `must`, `should`, `must_not` or `filter`.
 
 At lowest level, there is the `request` operator which allows to modify the request in arbitrary manner. Note that the existing request is merged with the passed-in type in case it is an array:
 
@@ -706,7 +715,7 @@ Query your nodes in your Fusion:
 ```
     geoSorting = Neos.Fusion:DataStructure {
 	_geo_distance {
-	    geopoint { 
+	    geopoint {
 		lat = 51.512711
 	        lon = 7.453084
 	    }
@@ -822,11 +831,11 @@ prototype(Acme.Blog:Listing) < prototype(Neos.Fusion:Collection) {
     collection = ${searchQuery.execute()}
     itemName = 'node'
     itemRenderer = Acme.Blog:Post
-    
+
      @cache {
         mode = 'cached'
         maximumLifetime = ${searchQuery.cacheLifetime()}
-        
+
         entryTags {
         map = ${'NodeType_Acme.Blog:Post'}
         }
