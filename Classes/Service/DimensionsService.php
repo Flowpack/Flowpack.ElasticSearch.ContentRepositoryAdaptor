@@ -45,11 +45,6 @@ class DimensionsService
      */
     public function hash(DimensionSpacePoint $dimensionSpacePoint): string
     {
-        if ($dimensionSpacePoint->coordinates === []) {
-            $this->dimensionsRegistry[self::HASH_DEFAULT] = [];
-            return self::HASH_DEFAULT;
-        }
-
         $this->dimensionsRegistry[$dimensionSpacePoint->hash] = $dimensionSpacePoint;
 
         return $dimensionSpacePoint->hash;
